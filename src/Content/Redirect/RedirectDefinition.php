@@ -23,6 +23,7 @@ use Shopware\Core\System\SalesChannel\Aggregate\SalesChannelDomain\SalesChannelD
 class RedirectDefinition extends EntityDefinition
 {
     public const ENTITY_NAME = 'tinect_redirects_redirect';
+    public const MAX_LENGTH_SOURCE = 512;
 
     public function getEntityName(): string
     {
@@ -43,7 +44,7 @@ class RedirectDefinition extends EntityDefinition
     {
         return new FieldCollection([
             (new IdField('id', 'id'))->addFlags(new PrimaryKey(), new Required()),
-            (new StringField('source', 'source', 512))->addFlags(new SearchRanking(SearchRanking::HIGH_SEARCH_RANKING, true)),
+            (new StringField('source', 'source', self::MAX_LENGTH_SOURCE))->addFlags(new SearchRanking(SearchRanking::HIGH_SEARCH_RANKING, true)),
             (new StringField('target', 'target', 512))->addFlags(new SearchRanking(SearchRanking::HIGH_SEARCH_RANKING, true)),
             new IntField('http_code', 'httpCode'),
             new BoolField('active', 'active'),

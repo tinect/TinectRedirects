@@ -264,6 +264,24 @@ class BeforeSendResponseSubscriberTest extends TestCase
         static::assertTrue(\mb_check_encoding((string) $message->getReferer(), 'UTF-8'));
     }
 
+    public function testSourceLongerThanTheColumnIsNotLogged(): void
+    {
+        $event = $this->dispatch('/' . \str_repeat('a', RedirectDefinition::MAX_LENGTH_SOURCE), []);
+
+        static::assertNull($event->getResponse());
+        static::assertCount(0, $this->messageBus->getMessages());
+    }
+
+    public function testSourceLengthIsCountedInCharacters(): void
+    {
+        $path = '/' . \str_repeat('ä', RedirectDefinition::MAX_LENGTH_SOURCE - 1);
+
+        $event = $this->dispatch($path, []);
+
+        static::assertNull($event->getResponse());
+        $this->assertLoggedRequest($path, null);
+    }
+
     /**
      * @param array<string, RedirectEntity> $redirects
      * @param array<string, string> $headers
