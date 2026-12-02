@@ -23,6 +23,7 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Tinect\Redirects\Content\Redirect\RedirectDefinition;
 use Tinect\Redirects\Message\TinectRedirectUpdateMessage;
 use Tinect\Redirects\Services\QueryString;
 use Tinect\Redirects\Services\RedirectFinderService;
@@ -148,11 +149,18 @@ readonly class BeforeSendResponseSubscriber implements EventSubscriberInterface
             }
         }
 
+        // Bots send invalid UTF-8 in the path or headers, which cannot be serialized for async transports
+        $source = \mb_scrub($path, 'UTF-8');
+
+        // A source longer than the column can neither be stored nor match a redirect
+        if (\mb_strlen($source) > RedirectDefinition::MAX_LENGTH_SOURCE) {
+            return null;
+        }
+
         $referer = $request->headers->get('referer');
 
-        // Bots send invalid UTF-8 in the path or headers, which cannot be serialized for async transports
         $message = new TinectRedirectUpdateMessage(
-            source: \mb_scrub($path, 'UTF-8'),
+            source: $source,
             salesChannelDomainId: $salesChannelDomainId,
             ipAddress: $this->getIpAddress($salesChannelId, $request),
             userAgent: \mb_scrub($request->headers->get('User-Agent') ?? '', 'UTF-8'),
