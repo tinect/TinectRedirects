@@ -15,6 +15,6 @@ build:
           - phpunit.xml.dist
 validation:
   ignore:
-    # 410 Gone intentionally has an empty body
+    # 403 Forbidden and 410 Gone intentionally have an empty body
     - identifier: phpstan/shopware.noEmptyResponse
       path: src/Subscriber/BeforeSendResponseSubscriber.php

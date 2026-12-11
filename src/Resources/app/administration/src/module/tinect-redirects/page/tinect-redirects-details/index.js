@@ -78,6 +78,12 @@ export default {
                     ),
                 },
                 {
+                    value: 403,
+                    label: this.$tc(
+                        'tinect-redirects.detail.httpCodeLabelValues.403'
+                    ),
+                },
+                {
                     value: 410,
                     label: this.$tc(
                         'tinect-redirects.detail.httpCodeLabelValues.410'
