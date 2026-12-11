@@ -22,6 +22,7 @@ use Shopware\Core\Test\Stub\SystemConfigService\StaticSystemConfigService;
 use Shopware\Storefront\Framework\Routing\RequestTransformer;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -152,6 +153,17 @@ class BeforeSendResponseSubscriberTest extends TestCase
         static::assertNotNull($response);
         static::assertNotInstanceOf(RedirectResponse::class, $response);
         static::assertSame(410, $response->getStatusCode());
+    }
+
+    public function testForbiddenRedirectReturnsAnEmptyForbiddenResponse(): void
+    {
+        $event = $this->dispatch('/foo', ['/foo' => $this->createRedirect('', httpCode: 403)]);
+
+        $response = $event->getResponse();
+        static::assertInstanceOf(Response::class, $response);
+        static::assertNotInstanceOf(RedirectResponse::class, $response);
+        static::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+        static::assertSame('', $response->getContent());
     }
 
     public function testNoFallbackWithoutQueryString(): void

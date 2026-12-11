@@ -71,7 +71,7 @@
                         :options="httpCodeOptions"
                     />
                     <sw-card
-                        v-if="redirect.httpCode !== 410"
+                        v-if="redirect.httpCode !== 403 && redirect.httpCode !== 410"
                         :title="$t('tinect-redirects.detail.target')"
                         position-identifier="tinect-redirects-details-target"
                     >

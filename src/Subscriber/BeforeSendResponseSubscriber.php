@@ -178,8 +178,8 @@ readonly class BeforeSendResponseSubscriber implements EventSubscriberInterface
 
         $httpCode = $redirect->getHttpCode();
 
-        if ($httpCode === Response::HTTP_GONE) {
-            // 410 Gone intentionally has an empty body
+        if (\in_array($httpCode, [Response::HTTP_FORBIDDEN, Response::HTTP_GONE], true)) {
+            // 403 Forbidden and 410 Gone intentionally have an empty body
             return new Response('', $httpCode);
         }
 
